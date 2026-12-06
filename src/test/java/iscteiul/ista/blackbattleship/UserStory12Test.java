@@ -2,61 +2,57 @@ package iscteiul.ista.blackbattleship;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-
-import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Classe de teste JUnit para a US-12:
- * Partida privada com amigo via hiperligação partilhável no Battleship Online.
+ * Page Test Class da US-12: ao escolher "Jogar com um amigo" é gerada uma
+ * hiperligação única de convite para a partida privada.
+ * <p>
+ * Usa apenas métodos da Page Object Class {@link UserStory12}.
  */
 public class UserStory12Test {
 
-    private static final String BASE_URL = "https://papergames.io/en/battleship";
+    /** Formato esperado do link: https://papergames.io/en/r/{código}/{número}. */
+    private static final String INVITE_LINK_PATTERN = "https://papergames\\.io/en/r/[A-Za-z0-9_-]+/\\d+";
+
     private WebDriver driver;
-    private UserStory12Page page;
+    private UserStory12 page;
 
-    /**
-     * Prepara o navegador e abre a página inicial do Battleship Online.
-     */
+    /** Abre o Chrome com o mesmo tamanho de janela da gravação (1550x830). */
     @BeforeEach
-    void setUp() {
+    public void setUp() {
         driver = new ChromeDriver();
-        driver.manage().window().maximize();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.get(BASE_URL);
-        page = new UserStory12Page(driver);
+        driver.manage().window().setSize(new Dimension(1550, 830));
+        page = new UserStory12(driver);
     }
 
-    /**
-     * Fecha o navegador após cada execução de teste.
-     */
+    /** Fecha o browser no fim de cada teste. */
     @AfterEach
-    void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
+    public void tearDown() {
+        driver.quit();
     }
 
     /**
-     * Valida que o jogador consegue abrir o fluxo de partida privada com amigo
-     * e visualizar opção de convite ou sala privada.
-     *
-     * @throws InterruptedException caso a pausa de observação seja interrompida
+     * Cenário: clicar em "Jogar com um amigo" e verificar que aparece um link de
+     * convite com o formato de uma sala privada.
      */
     @Test
-    void createPrivateFriendMatch() throws InterruptedException {
-        assertTrue(page.isPlayWithFriendVisible(), "O botão 'Play with a friend' devia estar visível.");
-        Thread.sleep(1500);
+    @DisplayName("US-12: jogar com um amigo gera um link de convite")
+    public void playWithFriendGeneratesInviteLink() {
+        page.open();
+        page.pause(2000);
+        page.playWithFriend();
+        page.waitForInviteLink();
+        page.pause(1000);
 
-        page.openPrivateFriendGame();
-        Thread.sleep(2000);
-
-        assertTrue(page.isPrivateRoomOrInviteVisible(), "A sala privada ou opção de convite/link devia ficar visível após clicar em 'Play with a friend'.");
-        Thread.sleep(1500);
+        String link = page.getInviteLink();
+        assertTrue(link.matches(INVITE_LINK_PATTERN),
+                "O link de convite devia ter o formato de uma sala privada, mas foi: " + link);
     }
 }
