@@ -11,75 +11,99 @@ import java.util.List;
 
 /**
  * Page Object Class correspondente à US-02 (Posicionamento Aleatório Automático da Frota).
- * Encapsula a verificação dos navios gerados automaticamente e do início imediato do combate.
+ * Verifica a colocação automática dos 5 navios (17 quadrículas) na grelha do jogador.
  */
 public class UserStory2 {
 
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    public static final String URL_JOGO = "https://url-do-jogo-batalha-naval.example.com";
+    public static final String URL_JOGO = "https://papergames.io/en/battleship";
 
-    // Localizadores CSS/XPath (ajustar conforme o DOM real da página)
-    private final By campoNickname = By.cssSelector("input[name='nickname'], #nickname");
-    private final By botaoJogarRobot = By.cssSelector("button.play-robot, #play-bot");
-    private final By celulasComNavioProprio = By.cssSelector("#player-board .cell.ship, .player-grid td.ship");
-    private final By indicadorFaseCombate = By.cssSelector(".game-status, #turn-indicator");
+    private final By botaoCookies = By.xpath("//button[contains(., 'Consent') or contains(., 'Accept') or contains(., 'Agree')]");
+    private final By botaoJogarRobot = By.xpath("//button[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'robot')]");
+    private final By campoNickname = By.cssSelector("input[type='text']");
+    private final By botaoConfirmarNickname = By.xpath("//button[@type='submit' or contains(., 'Continue') or contains(., 'Play') or contains(., 'Save')]");
+    private final By botaoReady = By.xpath("//button[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'ready') or contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'start')]");
+    private final By grelhasJogo = By.cssSelector("table");
 
     /**
-     * Construtor da classe Page Object UserStory2.
+     * Construtor da Page Object Class UserStory2.
      *
      * @param driver Instância ativa do {@link WebDriver}.
      */
     public UserStory2(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(12));
     }
 
     /**
-     * Acede ao jogo e inicia uma partida contra o robot.
+     * Acede ao PaperGames Battleship e inicia uma nova partida contra o robot.
      *
      * @param nickname Nome do jogador.
      */
     public void iniciarNovaPartida(String nickname) {
         driver.get(URL_JOGO);
-        pausaHumana(800);
-
-        WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(campoNickname));
-        input.clear();
-        input.sendKeys(nickname);
-        pausaHumana(500);
+        pausaHumana(1500);
+        clicarSeExistir(botaoCookies);
 
         wait.until(ExpectedConditions.elementToBeClickable(botaoJogarRobot)).click();
         pausaHumana(1200);
+
+        List<WebElement> inputs = driver.findElements(campoNickname);
+        if (!inputs.isEmpty() && inputs.get(0).isDisplayed()) {
+            inputs.get(0).clear();
+            inputs.get(0).sendKeys(nickname);
+            clicarSeExistir(botaoConfirmarNickname);
+            pausaHumana(1200);
+        }
+
+        clicarSeExistir(botaoReady);
+        wait.until(d -> d.findElements(grelhasJogo).size() >= 2);
+        pausaHumana(1000);
     }
 
     /**
-     * Conta quantas quadrículas na grelha própria estão ocupadas por navios da frota.
+     * Conta o número de quadrículas ocupadas por navios na grelha própria no início da partida.
      *
-     * @return Total de quadrículas ocupadas por navios (esperado: 17 para navios de 5, 4, 3, 3 e 2).
+     * @return Total de quadrículas com navios (esperado: 17, correspondente a navios de 5, 4, 3, 3 e 2).
      */
     public int contarQuadrículasComNavios() {
-        List<WebElement> navios = wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(celulasComNavioProprio));
-        pausaHumana(600);
-        return navios.size();
+        WebElement grelhaPropria = driver.findElements(grelhasJogo).get(0);
+        List<WebElement> celulas = grelhaPropria.findElements(By.tagName("td"));
+
+        int totalNavios = 0;
+        for (WebElement celula : celulas) {
+            String classes = celula.getAttribute("class");
+            boolean temClasseNavio = classes != null && classes.toLowerCase().contains("ship");
+            boolean temElementoFilho = !celula.findElements(By.xpath("./*")).isEmpty();
+            if (temClasseNavio || temElementoFilho) {
+                totalNavios++;
+            }
+        }
+        return totalNavios;
     }
 
     /**
-     * Obtém o texto do indicador de estado/turno para confirmar que a fase de combate já iniciou.
+     * Verifica se a grelha do adversário está pronta para receber disparos (fase de combate ativa).
      *
-     * @return Texto apresentado no indicador de estado da partida.
+     * @return {@code true} se a grelha do adversário estiver visível e interativa.
      */
-    public String obterEstadoPartida() {
-        WebElement estado = wait.until(ExpectedConditions.visibilityOfElementLocated(indicadorFaseCombate));
-        return estado.getText();
+    public boolean isFaseCombateAtiva() {
+        List<WebElement> tabelas = driver.findElements(grelhasJogo);
+        return tabelas.size() >= 2 && tabelas.get(1).isDisplayed();
     }
 
-    /**
-     * Simula pausa humana entre interações.
-     *
-     * @param milissegundos Tempo de espera em milissegundos.
-     */
+    private void clicarSeExistir(By localizador) {
+        List<WebElement> elementos = driver.findElements(localizador);
+        for (WebElement el : elementos) {
+            if (el.isDisplayed() && el.isEnabled()) {
+                el.click();
+                break;
+            }
+        }
+    }
+
     private void pausaHumana(long milissegundos) {
         try {
             Thread.sleep(milissegundos);
