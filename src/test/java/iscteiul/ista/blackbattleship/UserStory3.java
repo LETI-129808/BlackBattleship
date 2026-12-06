@@ -7,94 +7,101 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 
 /**
  * Page Object Class correspondente à US-03 (Disparo por Turnos e Feedback Visual de Impacto).
- * Encapsula os disparos sobre a grelha adversária e a leitura do feedback visual (fogo ou água).
+ * Encapsula a seleção de quadrículas na grelha adversária e a verificação do feedback visual.
  */
 public class UserStory3 {
 
     private final WebDriver driver;
     private final WebDriverWait wait;
 
-    public static final String URL_JOGO = "https://url-do-jogo-batalha-naval.example.com";
+    public static final String URL_JOGO = "https://papergames.io/en/battleship";
 
-    // Localizadores CSS/XPath (ajustar conforme o DOM real da página)
-    private final By campoNickname = By.cssSelector("input[name='nickname'], #nickname");
-    private final By botaoJogarRobot = By.cssSelector("button.play-robot, #play-bot");
-    private final By primeiraCelulaAdversario = By.cssSelector("#opponent-board .cell:first-child, .opponent-grid td[data-row='0'][data-col='0']");
+    private final By botaoCookies = By.xpath("//button[contains(., 'Consent') or contains(., 'Accept') or contains(., 'Agree')]");
+    private final By botaoJogarRobot = By.xpath("//button[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'robot')]");
+    private final By campoNickname = By.cssSelector("input[type='text']");
+    private final By botaoConfirmarNickname = By.xpath("//button[@type='submit' or contains(., 'Continue') or contains(., 'Play') or contains(., 'Save')]");
+    private final By botaoReady = By.xpath("//button[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'ready') or contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'start')]");
+    private final By grelhasJogo = By.cssSelector("table");
 
     /**
-     * Construtor da classe Page Object UserStory3.
+     * Construtor da Page Object Class UserStory3.
      *
      * @param driver Instância ativa do {@link WebDriver}.
      */
     public UserStory3(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(12));
     }
 
     /**
-     * Inicia uma partida contra o robot para preparar o cenário de disparo.
+     * Prepara uma partida contra o robot para testar disparos na grelha inimiga.
      *
      * @param nickname Nome do jogador.
      */
     public void prepararPartida(String nickname) {
         driver.get(URL_JOGO);
-        pausaHumana(800);
+        pausaHumana(1500);
+        clicarSeExistir(botaoCookies);
 
-        WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(campoNickname));
-        input.clear();
-        input.sendKeys(nickname);
         wait.until(ExpectedConditions.elementToBeClickable(botaoJogarRobot)).click();
+        pausaHumana(1200);
+
+        List<WebElement> inputs = driver.findElements(campoNickname);
+        if (!inputs.isEmpty() && inputs.get(0).isDisplayed()) {
+            inputs.get(0).clear();
+            inputs.get(0).sendKeys(nickname);
+            clicarSeExistir(botaoConfirmarNickname);
+            pausaHumana(1200);
+        }
+
+        clicarSeExistir(botaoReady);
+        wait.until(d -> d.findElements(grelhasJogo).size() >= 2);
         pausaHumana(1200);
     }
 
     /**
-     * Dispara sobre a primeira quadrícula da grelha do adversário e devolve as classes CSS resultantes.
+     * Obtém a assinatura visual atual (classes CSS e conteúdo HTML interno) da primeira quadrícula do adversário.
      *
-     * @return Atributo {@code class} da quadrícula após o disparo (contendo indicador de fogo/acerto ou água/falha).
+     * @return Representação textual do estado visual da quadrícula.
      */
-    public String dispararNaPrimeiraCelulaAdversario() {
-        WebElement celula = wait.until(ExpectedConditions.elementToBeClickable(primeiraCelulaAdversario));
-        celula.click();
-        pausaHumana(1000);
-        return celula.getAttribute("class");
+    public String obterEstadoVisualPrimeiraCelulaAdversario() {
+        WebElement celula = obterPrimeiraCelulaAdversario();
+        return celula.getAttribute("class") + "|" + celula.getAttribute("innerHTML");
     }
 
     /**
-     * Tenta clicar novamente numa quadrícula já revelada para validar que o estado não muda.
-     *
-     * @return Atributo {@code class} da quadrícula após a segunda tentativa de clique.
+     * Clica na primeira quadrícula da grelha do adversário para efetuar um disparo.
      */
-    public String tentarDispararNovamenteNaMesmaCelula() {
-        WebElement celula = wait.until(ExpectedConditions.presenceOfElementLocated(primeiraCelulaAdversario));
+    public void clicarPrimeiraCelulaAdversario() {
+        WebElement celula = obterPrimeiraCelulaAdversario();
         celula.click();
-        pausaHumana(800);
-        return celula.getAttribute("class");
+        pausaHumana(1200);
     }
 
     /**
-     * Verifica se o atributo CSS da quadrícula apresenta feedback visual de acerto (hit/fire) ou água (miss/water).
+     * Devolve a referência {@link WebElement} da primeira célula da grelha adversária.
      *
-     * @param classesCss String com as classes CSS da quadrícula.
-     * @return {@code true} se existir feedback visual válido; {@code false} caso contrário.
+     * @return Primeira célula {@code <td>} da segunda tabela (grelha do adversário).
      */
-    public boolean temFeedbackVisualValido(String classesCss) {
-        if (classesCss == null) {
-            return false;
+    private WebElement obterPrimeiraCelulaAdversario() {
+        WebElement grelhaAdversario = driver.findElements(grelhasJogo).get(1);
+        return grelhaAdversario.findElements(By.tagName("td")).get(0);
+    }
+
+    private void clicarSeExistir(By localizador) {
+        List<WebElement> elementos = driver.findElements(localizador);
+        for (WebElement el : elementos) {
+            if (el.isDisplayed() && el.isEnabled()) {
+                el.click();
+                break;
+            }
         }
-        String lower = classesCss.toLowerCase();
-        return lower.contains("hit") || lower.contains("fire")
-                || lower.contains("miss") || lower.contains("water")
-                || lower.contains("revealed");
     }
 
-    /**
-     * Simula pausa humana entre ações.
-     *
-     * @param milissegundos Duração da pausa em milissegundos.
-     */
     private void pausaHumana(long milissegundos) {
         try {
             Thread.sleep(milissegundos);

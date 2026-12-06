@@ -8,20 +8,17 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * Classe de testes de aceitação JUnit 6 para a US-03.
- * Valida o feedback visual imediato (fogo ou água) ao disparar e o bloqueio de disparos repetidos.
+ * Classe de testes JUnit 6 para a US-03.
+ * Valida o feedback visual imediato após disparo e a impossibilidade de disparar duas vezes na mesma quadrícula.
  */
 public class UserStory3Test {
 
     private WebDriver driver;
     private UserStory3 paginaDisparo;
 
-    /**
-     * Inicializa o WebDriver e o Page Object antes de cada teste.
-     */
     @BeforeEach
     public void setUp() {
         driver = new ChromeDriver();
@@ -30,31 +27,28 @@ public class UserStory3Test {
     }
 
     /**
-     * Verifica se o disparo numa quadrícula gera feedback visual de impacto ou água
-     * e se um segundo clique na mesma quadrícula mantém o estado inalterado.
+     * Testa se disparar numa quadrícula altera o seu estado visual (fogo ou água)
+     * e se clicar novamente na mesma quadrícula mantém o estado inalterado.
      */
     @Test
-    @DisplayName("US-03: Deve exibir feedback visual após disparo e impedir disparo repetido")
+    @DisplayName("US-03: Deve exibir feedback visual após disparo e bloquear novo disparo na mesma quadrícula")
     public void testDisparoEFeedbackVisual() {
         paginaDisparo.prepararPartida("JogadorUS03");
 
-        String estadoAposPrimeiroDisparo = paginaDisparo.dispararNaPrimeiraCelulaAdversario();
-        assertTrue(
-                paginaDisparo.temFeedbackVisualValido(estadoAposPrimeiroDisparo),
-                "A quadrícula deve apresentar feedback visual de fogo (acerto) ou água (falha)."
-        );
+        String estadoInicial = paginaDisparo.obterEstadoVisualPrimeiraCelulaAdversario();
+        paginaDisparo.clicarPrimeiraCelulaAdversario();
+        String estadoAposPrimeiroDisparo = paginaDisparo.obterEstadoVisualPrimeiraCelulaAdversario();
 
-        String estadoAposSegundoClique = paginaDisparo.tentarDispararNovamenteNaMesmaCelula();
-        assertEquals(
-                estadoAposPrimeiroDisparo,
-                estadoAposSegundoClique,
-                "Não deve ser possível alterar o estado de uma quadrícula já revelada."
-        );
+        assertNotEquals(estadoInicial, estadoAposPrimeiroDisparo,
+                "A quadrícula deve apresentar feedback visual (fogo ou salpico de água) após o disparo.");
+
+        paginaDisparo.clicarPrimeiraCelulaAdversario();
+        String estadoAposSegundoClique = paginaDisparo.obterEstadoVisualPrimeiraCelulaAdversario();
+
+        assertEquals(estadoAposPrimeiroDisparo, estadoAposSegundoClique,
+                "Não deve ser possível alterar uma quadrícula já revelada.");
     }
 
-    /**
-     * Encerra o browser no fim do teste.
-     */
     @AfterEach
     public void tearDown() {
         if (driver != null) {
