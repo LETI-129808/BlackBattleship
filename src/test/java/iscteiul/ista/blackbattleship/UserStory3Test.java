@@ -26,10 +26,6 @@ public class UserStory3Test {
         paginaDisparo = new UserStory3(driver);
     }
 
-    /**
-     * Testa se disparar numa quadrícula altera o seu estado visual (fogo ou água)
-     * e se clicar novamente na mesma quadrícula mantém o estado inalterado.
-     */
     @Test
     @DisplayName("US-03: Deve exibir feedback visual após disparo e bloquear novo disparo na mesma quadrícula")
     public void testDisparoEFeedbackVisual() {
