@@ -25,9 +25,6 @@ public class UserStory4Test {
         paginaTurnoExtra = new UserStory4(driver);
     }
 
-    /**
-     * Verifica que, após atingir um navio inimigo, o jogador pode efetuar um disparo extra consecutivo.
-     */
     @Test
     @DisplayName("US-04: Deve manter o turno ativo e permitir disparo extra após acerto")
     public void testTurnoExtraPorDisparoCerteiro() {
