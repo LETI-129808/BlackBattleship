@@ -10,17 +10,14 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Classe de testes de aceitação JUnit 6 para a US-04.
- * Valida que um disparo certeiro mantém o turno ativo e permite disparar consecutivamente.
+ * Classe de testes JUnit 6 para a US-04.
+ * Valida que o jogador mantém o turno e consegue disparar novamente de imediato após acertar num navio.
  */
 public class UserStory4Test {
 
     private WebDriver driver;
     private UserStory4 paginaTurnoExtra;
 
-    /**
-     * Inicializa o browser e a Page Object Class antes de cada teste.
-     */
     @BeforeEach
     public void setUp() {
         driver = new ChromeDriver();
@@ -29,23 +26,19 @@ public class UserStory4Test {
     }
 
     /**
-     * Testa se, após acertar num navio inimigo, o jogador mantém o turno
-     * e consegue realizar um disparo extra de imediato.
+     * Verifica que, após atingir um navio inimigo, o jogador pode efetuar um disparo extra consecutivo.
      */
     @Test
     @DisplayName("US-04: Deve manter o turno ativo e permitir disparo extra após acerto")
     public void testTurnoExtraPorDisparoCerteiro() {
         paginaTurnoExtra.iniciarPartida("JogadorUS04");
 
-        boolean acertouNavio = paginaTurnoExtra.dispararAteAcertarNavio();
-        assertTrue(acertouNavio, "O jogador deve conseguir acertar em pelo menos uma quadrícula de navio adversário.");
-        assertTrue(paginaTurnoExtra.isTurnoDoJogadorAtivo(), "O turno deve permanecer com o jogador após um disparo certeiro.");
-        assertTrue(paginaTurnoExtra.efetuarDisparoConsecutivo(), "O jogador deve conseguir efetuar um disparo consecutivo imediato.");
+        assertTrue(paginaTurnoExtra.dispararAteAcertarNavio(),
+                "O jogador deve conseguir acertar em pelo menos uma quadrícula de navio adversário.");
+        assertTrue(paginaTurnoExtra.efetuarDisparoExtraImediato(),
+                "O jogador deve manter a vez e conseguir disparar imediatamente numa nova quadrícula.");
     }
 
-    /**
-     * Encerra a sessão do WebDriver após o teste.
-     */
     @AfterEach
     public void tearDown() {
         if (driver != null) {
