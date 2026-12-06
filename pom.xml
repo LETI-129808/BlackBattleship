@@ -16,9 +16,24 @@
         <junit.version>5.11.3</junit.version>
         <aspectj.version>1.9.24</aspectj.version>
         <allure.version>2.29.0</allure.version>
+        <selenium.version>4.25.0</selenium.version>
     </properties>
+<properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.target>21</maven.compiler.target>
+    <maven.compiler.source>21</maven.compiler.source>
+    <junit.version>5.11.3</junit.version>
+    <aspectj.version>1.9.24</aspectj.version>
+    <allure.version>2.29.0</allure.version>
+</properties>
 
     <dependencies>
+        <!-- Selenium WebDriver: sem scope (compile) para poder ser usado em src/main/java -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-junit5</artifactId>
