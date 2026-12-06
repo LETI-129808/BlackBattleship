@@ -1,0 +1,8 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","17478","search()","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.MainPageTest","iscteiul.ista.blackbattleship.MainPageTest","search"
+"","1590","toolsMenu()","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.MainPageTest","iscteiul.ista.blackbattleship.MainPageTest","toolsMenu"
+"","11457","US-02: Deve posicionar automaticamente 17 quadrículas de frota e iniciar combate","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.UserStory2Test","iscteiul.ista.blackbattleship.UserStory2Test","testPosicionamentoAutomaticoFrota"
+"","13647","US-03: Deve exibir feedback visual após disparo e bloquear novo disparo na mesma quadrícula","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.UserStory3Test","iscteiul.ista.blackbattleship.UserStory3Test","testDisparoEFeedbackVisual"
+"","17287","US-04: Deve manter o turno ativo e permitir disparo extra após acerto","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.UserStory4Test","iscteiul.ista.blackbattleship.UserStory4Test","testTurnoExtraPorDisparoCerteiro"
+"","10007","US-01: Deve apresentar duas grelhas 10x10 (100 quadrículas cada) no ecrã de partida","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.UserStory1Test","iscteiul.ista.blackbattleship.UserStory1Test","testVisualizacaoGrelhas10x10"
+"","2295","navigationToAllTools()","","2026-12-06","passed","2026-12-06","","iscteiul.ista.blackbattleship.MainPageTest","iscteiul.ista.blackbattleship.MainPageTest","navigationToAllTools"
