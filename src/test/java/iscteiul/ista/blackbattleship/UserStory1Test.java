@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Classe de testes de aceitação JUnit 6 para a US-01.
- * Valida a apresentação simultânea e as dimensões (10x10) das duas grelhas de jogo.
+ * Classe de testes JUnit 6 para a US-01.
+ * Valida que o ecrã de jogo apresenta simultaneamente duas grelhas de 10x10 (100 quadrículas cada).
  */
 public class UserStory1Test {
 
@@ -20,7 +20,7 @@ public class UserStory1Test {
     private UserStory1 paginaJogo;
 
     /**
-     * Inicializa o WebDriver Chrome e a Page Object Class antes de cada teste.
+     * Inicializa o Google Chrome e a Page Object Class antes de cada teste.
      */
     @BeforeEach
     public void setUp() {
@@ -30,23 +30,21 @@ public class UserStory1Test {
     }
 
     /**
-     * Testa se ambas as grelhas (própria e do adversário) ficam visíveis
-     * e contêm exatamente 100 quadrículas (10x10) após iniciar uma partida.
+     * Verifica a apresentação simultânea das duas grelhas e a contagem de 100 quadrículas em cada uma.
      */
     @Test
-    @DisplayName("US-01: Deve apresentar duas grelhas de 10x10 (100 quadrículas cada)")
+    @DisplayName("US-01: Deve apresentar duas grelhas 10x10 (100 quadrículas cada) no ecrã de partida")
     public void testVisualizacaoGrelhas10x10() {
         paginaJogo.abrirPaginaPrincipal();
         paginaJogo.iniciarPartidaContraRobot("JogadorUS01");
 
-        assertTrue(paginaJogo.isGrelhaPropriaVisivel(), "A grelha própria deve estar visível no ecrã.");
-        assertTrue(paginaJogo.isGrelhaAdversarioVisivel(), "A grelha do adversário deve estar visível no ecrã.");
-        assertEquals(100, paginaJogo.contarCelulasGrelhaPropria(), "A grelha própria deve ter 100 quadrículas (10x10).");
-        assertEquals(100, paginaJogo.contarCelulasGrelhaAdversario(), "A grelha do adversário deve ter 100 quadrículas (10x10).");
+        assertTrue(paginaJogo.estaoAmbasGrelhasVisiveis(), "As duas grelhas devem estar visíveis simultaneamente.");
+        assertEquals(100, paginaJogo.contarCelulasGrelhaPropria(), "A grelha própria deve conter 100 quadrículas (10x10).");
+        assertEquals(100, paginaJogo.contarCelulasGrelhaAdversario(), "A grelha do adversário deve conter 100 quadrículas (10x10).");
     }
 
     /**
-     * Encerra a sessão do browser após a execução do teste.
+     * Fecha o browser após o teste.
      */
     @AfterEach
     public void tearDown() {
