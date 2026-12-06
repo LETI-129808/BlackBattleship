@@ -7,39 +7,35 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
-import java.util.List;
 
 /**
  * Page Object Class da US-06 (Utilização de Míssil Simples Ilimitado).
  * <p>
- * Contém apenas as operações sobre a página (localizadores CSS/XPath e interações).
+ * Contém apenas as operações sobre a página (localizadores CSS e interações).
  * As asserções ficam na classe {@link UserStory6Test}.
  * <p>
- * ATENÇÃO: todos os localizadores marcados com TODO são provisórios e têm de ser
- * substituídos pelos obtidos no Selenium IDE / Inspect Element.
+ * Os localizadores vêm da gravação feita no Selenium IDE (UserStoryTest6).
  */
 public class UserStory6 {
 
-    /** URL da página do jogo (TODO: confirmar no browser). */
+    /** URL da página do jogo. */
     private static final String URL = "https://papergames.io/en/battleship";
 
-    // ---------- Localizadores (TODO: substituir) ----------
-    private static final By COOKIES_ACCEPT_BUTTON = By.cssSelector("TODO-botao-aceitar-cookies");
-    private static final By PLAY_VS_ROBOT_BUTTON = By.xpath("TODO-botao-jogar-contra-o-robo");
-    private static final By NICKNAME_INPUT = By.cssSelector("TODO-campo-nickname");
-    private static final By NICKNAME_CONFIRM_BUTTON = By.cssSelector("TODO-botao-confirmar-nickname");
-    /** Quadrículas da grelha do ADVERSÁRIO (as 100). */
-    private static final By ENEMY_CELLS = By.cssSelector("TODO-quadriculas-grelha-adversario");
-    /** Quadrículas da grelha do adversário que já foram reveladas (acerto ou água). */
-    private static final By ENEMY_REVEALED_CELLS = By.cssSelector("TODO-quadriculas-reveladas-adversario");
-    /** Elemento que indica que o míssil simples está selecionado. */
-    private static final By SIMPLE_MISSILE_SELECTED = By.cssSelector("TODO-missil-simples-selecionado");
+    /** Botão "Jogar contra o robô" (passo 13 da gravação; confirmar que é este). */
+    private static final By PLAY_VS_ROBOT_BUTTON = By.cssSelector(".w-100:nth-child(2) > .btn > .front");
+
+    /** Quadrícula 5-4 disparada na gravação (passo 7); confirmar que pertence à grelha do adversário. */
+    private static final By TARGET_CELL = By.cssSelector(".cell-5-4 .circle");
+
+    /** Contentor da quadrícula 5-4, usado para comparar o estado antes e depois do disparo. */
+    private static final By TARGET_CELL_CONTAINER =
+            By.xpath("ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' cell-5-4 ')][1]");
 
     private final WebDriver driver;
     private final WebDriverWait wait;
 
     /**
-     * @param driver instância do WebDriver já criada pela classe de testes
+     * @param driver instância do WebDriver criada pela classe de testes
      */
     public UserStory6(WebDriver driver) {
         this.driver = driver;
@@ -51,69 +47,43 @@ public class UserStory6 {
         driver.get(URL);
     }
 
-    /** Aceita os cookies, caso o aviso apareça. */
-    public void acceptCookiesIfPresent() {
-        List<WebElement> buttons = driver.findElements(COOKIES_ACCEPT_BUTTON);
-        if (!buttons.isEmpty() && buttons.get(0).isDisplayed()) {
-            buttons.get(0).click();
-        }
-    }
-
-    /** Clica no botão "Jogar contra o robô". */
+    /** Clica no botão para jogar contra o robô. */
     public void playAgainstRobot() {
         wait.until(ExpectedConditions.elementToBeClickable(PLAY_VS_ROBOT_BUTTON)).click();
     }
 
+    /** Espera até a quadrícula alvo estar visível na grelha do adversário. */
+    public void waitForTargetCell() {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(TARGET_CELL));
+    }
+
     /**
-     * Se o jogo pedir um nickname, preenche-o e confirma; caso contrário não faz nada.
+     * Devolve o HTML da quadrícula alvo e do seu elemento pai. Serve para
+     * detetar que a quadrícula mudou depois do disparo (fogo ou água).
      *
-     * @param nickname nickname a usar na partida
+     * @return representação em texto do estado atual da quadrícula
      */
-    public void fillNicknameIfAsked(String nickname) {
-        List<WebElement> inputs = driver.findElements(NICKNAME_INPUT);
-        if (!inputs.isEmpty() && inputs.get(0).isDisplayed()) {
-            inputs.get(0).clear();
-            inputs.get(0).sendKeys(nickname);
-            driver.findElement(NICKNAME_CONFIRM_BUTTON).click();
-        }
+    public String getTargetCellSnapshot() {
+        WebElement cell = driver.findElement(TARGET_CELL);
+        return cell.findElement(TARGET_CELL_CONTAINER).getAttribute("outerHTML");
     }
 
-    /** Espera até a grelha do adversário estar visível com as 100 quadrículas. */
-    public void waitForBattleStart() {
-        wait.until(d -> d.findElements(ENEMY_CELLS).size() == 100);
-    }
-
-    /** @return {@code true} se o míssil simples estiver selecionado */
-    public boolean isSimpleMissileSelected() {
-        return !driver.findElements(SIMPLE_MISSILE_SELECTED).isEmpty();
-    }
-
-    /** @return número de quadrículas já reveladas na grelha do adversário */
-    public int countRevealedEnemyCells() {
-        return driver.findElements(ENEMY_REVEALED_CELLS).size();
+    /** Dispara sobre a quadrícula alvo com o míssil simples (selecionado por omissão). */
+    public void fireAtTargetCell() {
+        wait.until(ExpectedConditions.elementToBeClickable(TARGET_CELL)).click();
     }
 
     /**
-     * Dispara sobre uma quadrícula da grelha do adversário.
+     * Espera até o estado da quadrícula alvo ser diferente do indicado.
      *
-     * @param index posição da quadrícula (0 a 99, linha a linha)
+     * @param before estado da quadrícula antes do disparo
      */
-    public void fireAtEnemyCell(int index) {
-        List<WebElement> cells = driver.findElements(ENEMY_CELLS);
-        cells.get(index).click();
+    public void waitUntilTargetCellChanges(String before) {
+        wait.until(d -> !getTargetCellSnapshot().equals(before));
     }
 
     /**
-     * Espera até que o número de quadrículas reveladas seja o esperado.
-     *
-     * @param expected número esperado de quadrículas reveladas
-     */
-    public void waitForRevealedEnemyCells(int expected) {
-        wait.until(d -> countRevealedEnemyCells() == expected);
-    }
-
-    /**
-     * Pausa curta para a execução se parecer com a de um humano (pedido na ficha).
+     * Pausa curta para a execução se parecer com a de um humano.
      *
      * @param millis duração da pausa em milissegundos
      */
