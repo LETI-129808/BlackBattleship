@@ -26,15 +26,12 @@ public class UserStory2Test {
         paginaFrota = new UserStory2(driver);
     }
 
-    /**
-     * Confirma que a frota automática ocupa 17 quadrículas e que o combate está ativo.
-     */
     @Test
     @DisplayName("US-02: Deve posicionar automaticamente 17 quadrículas de frota e iniciar combate")
     public void testPosicionamentoAutomaticoFrota() {
         paginaFrota.iniciarNovaPartida("JogadorUS02");
 
-        assertEquals(17, paginaFrota.contarQuadrículasComNavios(),
+        assertEquals(17, paginaFrota.contarQuadriculasComNavios(),
                 "A frota gerada deve totalizar 17 quadrículas (navios de 5, 4, 3, 3 e 2).");
         assertTrue(paginaFrota.isFaseCombateAtiva(),
                 "A partida deve encontrar-se na fase de combate imediatamente após o início.");
